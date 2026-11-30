@@ -17,6 +17,11 @@
 (load (+ _rep (@ _args 4)))
 (setq pythonmode true)
 
+; fread rend une stringbyte_ (UTF-8) ; string la change en string_, comme le texte que reçoit
+; compilepython dans le navigateur. (Avant la correction de LispE du 2026-11-30, find sur une
+; stringbyte_ prenait sa position de départ en octets : avec des caractères non ASCII,
+; protège_chaînes_longues, pour les chaînes """…""", ne finissait jamais.)
+
 (defun _refusé (code)
    (setq code (trim code))
    (or (eq (left code 5) "Error") (eq (left code 6) "Erreur") (eq (left code 2) "오류")))
@@ -24,11 +29,11 @@
 (if (eq _mode "traduis")
    (loop _ligne (split (trim (fread (@ _args 5))) "\n")
       (setq _paire (split _ligne "\t"))
-      (setq _r (catch (prettify (compilepython (fread (@ _paire 0))))))
+      (setq _r (catch (prettify (compilepython (string (fread (@ _paire 0)))))))
       (if (maybe _r) (setq _r (+ "ERREUR " (string _r))))
       (fwrite (@ _paire 1) (string _r)))
    (block
-      (setq _lispe (catch (compilepython (fread (@ _args 5)))))
+      (setq _lispe (catch (compilepython (string (fread (@ _args 5))))))
       (cond
          ((maybe _lispe) (println "ERREUR" (string _lispe)))
          ((_refusé _lispe) (println (trim _lispe)))

@@ -44,7 +44,7 @@ Les guides de l'IA décrivent le langage *tel qu'il est* : syntaxe, toutes les f
 | Nature, langue, dépôt | `atelier` | `atelier` | `atelier` |
 | Ce que l'IA doit rendre | `rendre` | `hand_back` | `hand_back` |
 | Syntaxe : blocs, mots-clefs, opérateurs, tuples, arguments nommés, listes, chaînes, variables (`=:`) | `syntaxe` | `syntax` | `syntax` |
-| Bibliothèque, une sous-section par domaine | `bibliothèque:` → `console`, `nombres`, `listes_textes`, `canevas`, `tortue`, `temps_et_événements`, `objets_du_canevas`, `dessins_préparés`, `3d`, `images_sons`, `vidéos`, `données_fichiers`, `ia`, `mcp`, `noeuds`, `libworld`, `libsound`, `librobot` | `library:` → `console`, `numbers`, `lists_strings`, `canvas`, `turtle`, `time_and_events`, `canvas_widgets`, `prepared_drawings`, `3d`, `images_sounds`, `videos`, `data_files`, `ai`, `mcp`, `nodes`, `libworld`, `libsound`, `librobot` | comme l'anglais |
+| Bibliothèque, une sous-section par domaine | `bibliothèque:` → `console`, `nombres`, `listes_textes`, `canevas`, `tortue`, `temps_et_événements`, `objets_du_canevas`, `dessins_préparés`, `3d`, `images_sons`, `vidéos`, `webcam_micro`, `capteurs_gps`, `midi`, `données_fichiers`, `ia`, `mcp`, `noeuds`, `libworld`, `libsound`, `librobot` | `library:` → `console`, `numbers`, `lists_strings`, `canvas`, `turtle`, `time_and_events`, `canvas_widgets`, `prepared_drawings`, `3d`, `images_sounds`, `videos`, `webcam_microphone`, `sensors_gps`, `midi`, `data_files`, `ai`, `mcp`, `nodes`, `libworld`, `libsound`, `librobot` | comme l'anglais |
 | Médias du site | `médias_du_site` | `site_media` | `site_media` |
 | Projets, import, programme principal, zip, JSON | `projets` | `projects` | `projects` |
 | Piles de cartes | `piles_de_cartes` | `card_stacks` | `card_stacks` |
@@ -319,6 +319,7 @@ Les deux appellent `Paquets.instructionsDangereuses(idx, lispe)`, dans `paquets.
   - `drop` (un mot-clef de LispE : le transpileur ne le renomme pas, l'erreur vient au chargement) ;
   - les mots-clefs français `attrape`, `sauf` et `essaie` (try) : une fonction nommée `essaie` donne une erreur de syntaxe qui pointe sur sa ligne `fonction` ;
   - en libworld, `camera`, `home` et `where`.
+  - `force` (une primitive de LispE) : comme nom de paramètre, il donne « Wrong parameter description » (vu avec `vibrate_gamepad`, écrit `_force`).
 
   Un paramètre facultatif qui porte le nom d'une fonction (comme `width`) se préfixe avec `_`.
 - **Une fonction à effet rend `nil`**, comme `None`.

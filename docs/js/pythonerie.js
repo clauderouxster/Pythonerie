@@ -19,6 +19,8 @@ const Pythonerie = (function () {
     let idxCompilateur = null;   // interpréteur LispE qui contient le transpileur
     let idxExécution = null;     // interpréteur LispE du programme en cours
     let dernierLispE = '';
+    // la source assemblée qui a donné dernierLispE ({ source, morceaux }, voir assembleProgramme)
+    let dernierAssemblé = null;
 
     let éditeur = null;
     let stockage = null;
@@ -185,6 +187,42 @@ const Pythonerie = (function () {
         return null;
     }
 
+    // Les lignes du programme qui ont donné la ligne n du code LispE : { chemin, a, b }, ou null.
+    // Alignement après coup du LispE sur la source assemblée (js/alignement.js, le même que dans
+    // l'Atelier), calculé à la première erreur et gardé tant que le LispE ne change pas.
+    let alignementLispE = { lispe: null, table: null };
+    function tableAlignement() {
+        if (!dernierAssemblé || !dernierLispE || typeof AlignementLispE === 'undefined') return null;
+        if (alignementLispE.lispe !== dernierLispE) {
+            let table = null;
+            try { table = AlignementLispE.alignement(dernierAssemblé.source, dernierLispE); }
+            catch (x) { console.warn('alignement du LispE impossible :', x); }
+            alignementLispE = { lispe: dernierLispE, table };
+        }
+        return alignementLispE.table;
+    }
+    function lignesDuProgramme(n) {
+        const table = tableAlignement();
+        const p = table ? AlignementLispE.placeIntervalle(table[n], dernierAssemblé.morceaux) : null;
+        return p ? { chemin: p.nom || courant, a: p.a, b: p.b } : null;
+    }
+    function texteDesLignes(où) {
+        const lignes = où.a === où.b ? 'à la ligne ' + où.a : 'entre les lignes ' + où.a + ' et ' + où.b;
+        return où.chemin === courant ? lignes : lignes + ' de « ' + où.chemin + ' »';
+    }
+    // sélectionne les lignes a à b du programme chemin (ouvert au besoin)
+    async function montreLignes(où) {
+        retiensOùOnEst();
+        if (où.chemin !== courant) await ouvre(où.chemin);
+        const dernière = éditeur.lineCount() - 1;
+        const a = { line: Math.min(où.a - 1, dernière), ch: 0 };
+        const fin = Math.min(où.b - 1, dernière);
+        const b = { line: fin, ch: éditeur.getLine(fin).length };
+        éditeur.focus();
+        éditeur.setSelection(a, b);
+        éditeur.scrollIntoView({ from: a, to: b }, Math.round(éditeur.getScrollInfo().clientHeight / 2));
+    }
+
     // { texte, aller } pour cette erreur, ou null si l'on ne sait pas où elle s'est produite
     function localiseErreur(e, contexte) {
         if (!dernierLispE) return null;
@@ -214,9 +252,17 @@ const Pythonerie = (function () {
                 if (p) montreDéfinition(éditeur.getValue(), p);
             };
         }
+        // les lignes du programme (alignement du LispE) : un clic y mène
+        let titre = aller && première.nom !== null ? 'Aller à la fonction « ' + (définitionDeFonction(première.nom) || {}).nom + ' »' : '';
+        const où = lignesDuProgramme(première.ligne);
+        if (où) {
+            texte += '\n   ' + texteDesLignes(où);
+            aller = () => montreLignes(où);
+            titre = 'Aller à la ligne ' + où.a;
+        }
         const appelants = suite.map(é => é.nom === null ? 'le programme principal' : (définitionDeFonction(é.nom) || { nom: é.nom }).nom);
         if (appelants.length) texte += '\n   appelée par ' + appelants.join(', elle-même appelée par ');
-        return { texte, aller, fonction: aller ? (définitionDeFonction(première.nom) || {}).nom : null };
+        return { texte, aller, titre };
     }
 
     // Une erreur d'exécution, dans la console : le message, puis où elle s'est produite ;
@@ -228,7 +274,7 @@ const Pythonerie = (function () {
         if (lieu && lieu.aller) {
             const div = $('console').lastElementChild;
             div.classList.add('erreur-cliquable');
-            div.title = 'Aller à la fonction « ' + lieu.fonction + ' »';
+            div.title = lieu.titre;
             div.addEventListener('click', lieu.aller);
         }
     }
@@ -468,8 +514,10 @@ const Pythonerie = (function () {
         const principal = traite(chemin, code, chemin ? [chemin] : []);
         const morceaux = [];
         let source = '';
-        if (défs.length) { source += défs.join('\n') + '\n'; morceaux.push({ nom: null, lignes: défs.length }); }
-        modules.forEach(m => { source += m.texte + '\n'; morceaux.push({ nom: m.chemin, lignes: lignesLogiques(m.texte) }); });
+        // lignes : lignes logiques (une chaîne """…""" compte pour une), comme les erreurs du
+        // transpileur ; physiques : vraies lignes du texte (alignement.js)
+        if (défs.length) { source += défs.join('\n') + '\n'; morceaux.push({ nom: null, lignes: défs.length, physiques: défs.join('\n').split('\n').length }); }
+        modules.forEach(m => { source += m.texte + '\n'; morceaux.push({ nom: m.chemin, lignes: lignesLogiques(m.texte), physiques: m.texte.split('\n').length }); });
         source += principal;
         morceaux.push({ nom: '', lignes: Infinity });
         return { source, morceaux };
@@ -722,6 +770,7 @@ const Pythonerie = (function () {
             return;
         }
         dernierLispE = c.lispe;
+        dernierAssemblé = assemblé;
         afficheLispE();
 
         const début = performance.now();
@@ -752,7 +801,26 @@ const Pythonerie = (function () {
         zone.textContent = '';
         zone.classList.toggle('numéroté', !!dernierLispE);
         if (!dernierLispE) { zone.textContent = '(pas encore de code LispE : exécute le programme)'; return; }
+        // avec des programmes importés : « ; fichier outils » là où le LispE passe d'un programme à
+        // l'autre (alignement), sur une ligne qui n'est pas numérotée, pour que les numéros restent
+        // ceux du code exécuté
+        const fichiers = dernierAssemblé && dernierAssemblé.morceaux.some(m => m.nom) ? tableAlignement() : null;
+        let fichier = null;
         dernierLispE.split('\n').forEach((ligne, i) => {
+            // (pas devant l'en-tête (setq language …), qui n'appartient à aucun programme)
+            if (fichiers && !/^\(setq language /.test(ligne)) {
+                const p = AlignementLispE.placeIntervalle(fichiers[i + 1], dernierAssemblé.morceaux);
+                const nom = p ? (p.nom || courant) : null;
+                if (nom !== null && nom !== fichier) {
+                    if (i) zone.appendChild(document.createTextNode('\n'));
+                    const repère = document.createElement('span');
+                    repère.className = 'fichier-lispe';
+                    repère.textContent = '; fichier ' + nom;
+                    zone.appendChild(repère);
+                    if (!i) zone.appendChild(document.createTextNode('\n'));
+                    fichier = nom;
+                }
+            }
             if (i) zone.appendChild(document.createTextNode('\n'));
             const span = document.createElement('span');
             span.className = 'ligne-lispe';

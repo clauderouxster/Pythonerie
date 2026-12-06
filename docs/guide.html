@@ -434,6 +434,18 @@ affiche("Chacun reçoit", bonbons // enfants, "bonbons")
 affiche("Il en reste", bonbons % enfants)</pre></div>
                 <div class="resultat">Chacun reçoit 3 bonbons
 Il en reste 2</div>
+                <h3 id="grands-nombres">Les très grands nombres</h3>
+                <p>Un entier ordinaire tient sur 64 bits&nbsp;: au-delà de 9&nbsp;223&nbsp;372&nbsp;036&nbsp;854&nbsp;775&nbsp;807, le calcul se trompe sans prévenir. <code>entier_long(x)</code> donne un entier <b>sans limite de taille</b>&nbsp;; un nombre plus grand que cela s'écrit entre guillemets, <code>entier_long("123456789012345678901234567890")</code>. Dès qu'un entier long entre dans un calcul, tout le calcul se fait en entiers longs, et il est exact&nbsp;: <code>+</code>, <code>-</code>, <code>*</code>, <code>//</code>, <code>%</code>, et <code>**</code> avec un exposant entier. Attention&nbsp;: avec un entier long, <code>/</code> divise sans virgule, comme <code>//</code>. Avec un nombre à virgule, le résultat est un nombre à virgule. <code>liste_entiers_longs(a, b, …)</code> est une liste d'entiers longs. Un entier long est plus lent qu'un entier ordinaire&nbsp;: on ne s'en sert que quand il le faut.</p>
+                <div class="exemple"><pre data-essai>f = entier_long(1)
+pour i dans intervalle(1, 51):
+    f = f * i
+affiche("50! =", f)
+affiche(entier_long(2) ** 100)
+a = entier_long("123456789012345678901234567890")
+affiche(a // 7, a % 7)</pre></div>
+                <div class="resultat">50! = 30414093201713378043612608166064768844377641568960512000000000000
+1267650600228229401496703205376
+17636684144620811271604938270 0</div>
             </section>
 
             <!-- ================================================================ -->
@@ -1349,6 +1361,7 @@ affiche(double(21))       # affiche 42</pre></div>
                     <tr><td><code>sinus(angle)</code>, <code>cosinus(angle)</code></td><td>sinus et cosinus d'un angle en degrés (pour les grands)</td><td class="ex"><code>sinus(90)</code> donne 1</td></tr>
                     <tr><td><code>pi</code></td><td>le nombre π (environ 3.14159)</td><td class="ex"><code>2 * pi * rayon</code></td></tr>
                     <tr><td><code>entier(x)</code></td><td>transforme en nombre entier</td><td class="ex"><code>entier("12")</code> donne 12</td></tr>
+                    <tr><td><code>entier_long(x)</code><br><code>liste_entiers_longs(a, b, …)</code></td><td>un entier sans limite de taille (au-delà de 64 bits, il s'écrit entre guillemets)&nbsp;; dès qu'il entre dans un calcul, tout le calcul est exact, en entiers longs (avec eux, <code>/</code> divise sans virgule, comme <code>//</code>)&nbsp;; une liste d'entiers longs</td><td class="ex"><code>entier_long(2) ** 100</code> donne 1267650600228229401496703205376</td></tr>
                     <tr><td><code>réel(x)</code></td><td>transforme en nombre à virgule</td><td class="ex"><code>réel("2.5")</code> donne 2.5</td></tr>
                     <tr><td><code>nombre(texte)</code></td><td>un nombre à virgule, à partir d'un texte écrit avec une virgule ou un point&nbsp;; 0 si ce n'est pas un nombre</td><td class="ex"><code>nombre("2,5")</code> donne 2.5</td></tr>
                     <tr><td><code>intervalle(fin)</code></td><td>les nombres de 0 jusqu'à fin (fin non comprise)</td><td class="ex"><code>intervalle(4)</code> donne [0, 1, 2, 3]</td></tr>

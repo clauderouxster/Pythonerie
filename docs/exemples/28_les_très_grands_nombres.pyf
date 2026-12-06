@@ -1,0 +1,31 @@
+# 28. Les très grands nombres
+# Un entier ordinaire tient sur 64 bits : au-delà de 9 223 372 036 854 775 807, le calcul se trompe sans
+# prévenir (la première ligne le montre). entier_long(x) donne un entier sans limite de taille : dès qu'il
+# entre dans un calcul, tout le calcul se fait en entiers longs, et il est exact (+, -, *, //, %, et ** avec
+# un exposant entier ; avec un entier long, / divise sans virgule, comme //). Un nombre plus grand que
+# 64 bits s'écrit entre guillemets : entier_long("123456789012345678901234567890"). Le programme calcule
+# 100! (le produit des nombres de 1 à 100), 2 ** 1000 et la somme de ses chiffres, et le 300e nombre de
+# Fibonacci. Un entier long est plus lent qu'un entier ordinaire : on ne s'en sert que quand il le faut.
+grand = 9223372036854775807
+affiche("Un entier ordinaire :", grand, "+ 1 =", grand + 1)
+affiche("Un entier long :", entier_long(grand), "+ 1 =", entier_long(grand) + 1)
+
+f = entier_long(1)
+pour i dans intervalle(1, 101):
+    f = f * i
+affiche("100! a", longueur(chaîne(f)), "chiffres :", f)
+
+p = entier_long(2) ** 1000
+somme_chiffres = 0
+pour c dans chaîne(p):
+    somme_chiffres += entier(c)
+affiche("2 ** 1000 a", longueur(chaîne(p)), "chiffres, dont la somme vaut", somme_chiffres)
+
+a = entier_long(0)
+b = entier_long(1)
+pour i dans intervalle(300):
+    suivant = a + b
+    a = b
+    b = suivant
+affiche("Le 300e nombre de Fibonacci :", a)
+affiche("Est-il divisible par 7 ?", a % 7 == 0)

@@ -162,7 +162,7 @@
 ; Les noms de LispE sont ceux de code_to_string (lispe.cxx, Delegation::initialisation).
 ; Rien, Vrai et Faux sont tous trois des atomes pour LispE : on les reconnaît d'abord.
 (setq _types_français {
-   "integer_":"entier" "short_":"entier"
+   "integer_":"entier" "short_":"entier" "longinteger_":"entier" "longintegers_":"liste"
    "number_":"réel" "float_":"réel" "complex_":"complexe"
    "string_":"texte" "longstring_":"texte" "stringbyte_":"texte"
    "list_":"liste" "llist_":"liste" "integers_":"liste" "numbers_":"liste" "floats_":"liste"

@@ -71,6 +71,8 @@
 (link "étend" 'extend)                   ; étend(l1, l2) : ajoute les éléments de l2 à l1
 (link "liste_chaînée" 'llist)            ; liste_chaînée(a, b, ...) : liste chaînée
 (link "liste_entiers" 'integers)         ; liste_entiers(a, b, ...) : liste d'entiers
+(link "entier_long" 'longinteger)        ; entier_long(x) : un entier sans limite de taille (un texte de chiffres au-delà de 64 bits)
+(link "liste_entiers_longs" 'longintegers) ; liste_entiers_longs(a, b, ...) : liste d'entiers longs
 (link "liste_réels" 'floats)             ; liste_réels(a, b, ...) : liste de réels (simple précision)
 (link "liste_nombres" 'numbers)          ; liste_nombres(a, b, ...) : liste de nombres réels
 (link "liste_chaînes" 'strings)          ; liste_chaînes(a, b, ...) : liste de chaînes

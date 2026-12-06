@@ -142,5 +142,11 @@
     "titre": "27. Un dragon en 3D",
     "description": "scène.modèle_glb(x, y, z, \"dragon.glb\") : un modèle 3D tout fait, un fichier GLB du répertoire GLB du projet (ici, médias/glb/dragon.glb et fountain.glb) ; dragon.joue_animation(\"Walk\") ; il tourne autour de la fontaine, et bat des ailes quand on clique sur lui",
     "programme": "Dragon en 3D"
+  },
+  {
+    "fichier": "28_les_très_grands_nombres.pyf",
+    "titre": "28. Les très grands nombres",
+    "description": "entier_long(x) : un entier sans limite de taille, exact dans tous les calculs ; 100!, 2 ** 1000 et la somme de ses chiffres, le 300e nombre de Fibonacci ; un entier ordinaire se trompe au-delà de 64 bits",
+    "programme": "Très grands nombres"
   }
 ]

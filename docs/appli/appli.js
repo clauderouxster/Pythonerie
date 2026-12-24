@@ -282,14 +282,9 @@ const Pythonerie = (function () {
     // Appelé quand le WebAssembly de LispE est prêt
     function lispePrêt() {
         Pyt.installe($('canevas'), $('coucheTortue'), rappel);
-        const lancer = $('btnLancer');
-        lancer.textContent = '▶ Lancer';
-        lancer.disabled = false;
-        lancer.addEventListener('click', () => {
-            lancer.hidden = true;
-            $('btnRecommencer').disabled = false;
-            lance();
-        });
+        // Le bouton au milieu du canevas dit « Chargement… » tant que LispE n'est pas prêt, puis
+        // disparaît : le programme part tout seul (voir la fin de cette fonction)
+        $('btnLancer').hidden = true;
         $('btnRecommencer').addEventListener('click', () => lance());
         $('btnArrêter').addEventListener('click', arrête);
         $('btnPleinÉcran').addEventListener('click', basculePleinÉcran);
@@ -322,6 +317,11 @@ const Pythonerie = (function () {
                 return;
             }
         });
+        // Le programme part tout de suite, sans bouton à toucher. Le son, que le navigateur retient
+        // tant que la page n'a pas reçu de geste, se réveille au premier clic ou à la première
+        // touche, n'importe où (voir réveilleAudio dans canevas.js).
+        $('btnRecommencer').disabled = false;
+        lance();
     }
 
     return {

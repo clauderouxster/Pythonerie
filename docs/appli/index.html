@@ -7,6 +7,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{TITRE}}</title>
+    <!-- lispe.wasm (le plus gros fichier) est demandé tout de suite, pendant que les scripts se
+         chargent : sans cela, il n'est demandé qu'après le dernier script (lispe.js) -->
+    <link rel="preload" as="fetch" type="application/wasm" crossorigin="anonymous" href="lispe/lispe.wasm">
     <link rel="stylesheet" href="polices/polices.css">
     <link rel="stylesheet" href="appli.css">
 </head>
@@ -26,7 +29,7 @@
             <div class="cadre-canevas">
                 <canvas id="canevas"></canvas>
                 <canvas id="coucheTortue"></canvas>
-                <!-- le premier clic autorise le son et donne le clavier au programme -->
+                <!-- affiché pendant le chargement ; le programme part ensuite tout seul -->
                 <button id="btnLancer" class="lancer" disabled>Chargement…</button>
             </div>
         </div>

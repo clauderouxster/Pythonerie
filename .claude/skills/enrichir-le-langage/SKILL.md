@@ -365,8 +365,9 @@ Les deux appellent `Paquets.instructionsDangereuses(idx, lispe)`, dans `paquets.
 - **L'affichage** : `print` colle ses arguments, `println` les sépare par des espaces. Un fichier lancé par `lispe` affiche la valeur de sa dernière expression : finir par `(print "")` pour l'éviter.
 - **Les chaînes** :
   - `fread` rend une chaîne d'octets ;
-  - `eq` compare les identités et `=` les contenus, donc `(eq (@ texte 0) "(")` est faux ;
+  - `eq` et `neq` comparent une chaîne et une chaîne d'octets par leurs caractères, comme `=` (depuis le LispE du 2026-12-30 ; avant, `(eq (@ texte 0) "(")` était faux pour un texte lu par `fread`, et il l'est encore avec un `lispe.wasm` plus ancien) ; sur des listes, `eq` compare les identités et `=` les contenus ;
   - `(string (fread f))` convertit le texte.
+- **Corrigé dans LispE le 2026-12-30** (natif ; un site suit une fois son `lispe.wasm` recompilé) : la récursion terminale d'un `defun` évalue tous ses arguments avant de les ranger ; `drop` et `dropwhile` ; `(// 'f l)` avec une fonction du programme (il ne terminait jamais) ; un masque peut être une liste typée, et s'applique à une matrice ou un tenseur (`//` et `\\` sur le dernier axe, `-//` et `-\\` sur le premier) ; `(rank@ t -1 -1 1)` est une matrice ; `(to_list tenseur)` ne partage plus ses lignes avec le tenseur ; `json` et `json_write` écrivent un réel infini `null` ; dans une définition, ce qui suit un `.` est le corps : `(λ (x) . f x)`. La batterie `lispe/tests` (`python3 tests/run.py`) vérifie tout cela.
 - **Le tokenizer** :
   - toujours ajouter `"\n"` à un texte avant de le découper avec `tokenize` ;
   - `%)` est lu comme un seul jeton, donc il faut écrire `'(7 % )`.

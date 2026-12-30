@@ -42,7 +42,7 @@
             ; écrit son texte sans retour à la ligne
             (defun evaljsc (l) (print (@ l 1)))
             (load (+ _rep "bibliothèque.lisp"))
-            (setq _r (catch (eval (+ "(block " _lispe ")"))))
+            (setq _r (catch (loadcode _lispe)))
             (if (maybe _r) (println "ERREUR" (string _r)))))))
 
 ; LispE affiche la valeur de la dernière expression du fichier : print "" la rend vide

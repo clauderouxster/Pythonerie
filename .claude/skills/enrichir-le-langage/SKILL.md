@@ -352,7 +352,7 @@ Les deux appellent `Paquets.instructionsDangereuses(idx, lispe)`, dans `paquets.
 - Dictionnaires : `dictionary`, `{"a":1}`, `keys@`, `values@`, `key@` (rend `nil` si la clé manque), `in`.
 - Textes : `string`, `trim`, `split`, `join`, `left`, `right`, `replace`, `deaccentuate`, `startwith`, `endwith`, `digitp`, `alphap`.
 - Nombres : `integer`, `number` (64 bits), `float` (**32 bits** : éviter), `radian`, `degree`, `atan2`.
-- Lecture de code : `prettify` (réimprime du LispE), `(eval (+ "(quote " texte ")"))`, `tokenize`, `tokenize_full`.
+- Lecture de code : `prettify` (réimprime du LispE), `(eval (+ "(quote " texte ")"))`, `tokenize`, `tokenize_full`. `string` et `prettify` écrivent une chaîne placée dans une liste comme du **texte source** : une barre oblique inverse est gardée avec le caractère qui la suit, parce que les transpileurs rangent leurs constantes chaînes sous leur forme source et comptent là-dessus (ne jamais changer cela : 58 traductions de la non-régression en étaient modifiées). Pour un texte qui n'est qu'un texte (du code porté dans une chaîne, une expression régulière, un chemin), utiliser `string_exact` et `prettify_exact` (LispE 1.2027.1.1.23.23 et suivantes) : elles écrivent `\\` pour une barre oblique inverse et `\n` pour un saut de ligne, si bien que ce qu'elles écrivent se relit comme la même valeur.
 
 ### 4.5 Pièges de LispE
 

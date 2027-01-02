@@ -1005,6 +1005,7 @@ const Pythonerie = (function () {
         Pyt.relâcheTouches();
         if (document.fullscreenElement === scène && document.exitFullscreen) document.exitFullscreen().catch(() => {});
         scène.classList.remove('plein', 'secours');
+        montreMenuPlein(false);
         // la scène revient à sa place, sous la barre du canevas
         if (scène.parentElement !== $('zoneCanevas')) $('coordonnées').before(scène);
     }
@@ -1096,7 +1097,34 @@ const Pythonerie = (function () {
         if (enPleinÉcran()) consoleSousLeCanevas(false);
     }
 
+    // ☰ : en plein écran du canevas, les boutons (console, exécuter ou arrêter, quitter) sont en
+    // menu, caché ; ce bouton, seul visible, l'affiche ou le cache ; un clic ailleurs le referme
+    function montreMenuPlein(oui) {
+        $('scèneCanevas').classList.toggle('menu-ouvert', oui);
+        $('btnMenuPlein').setAttribute('aria-expanded', String(oui));
+        placeMenuPlein();
+    }
+    // ☰ est incrusté dans le coin du canevas, en haut à droite, et le menu s'ouvre dessous ; le
+    // canevas change de taille (console affichée, proportions) : placeMenuPlein l'y remet. Sur un
+    // téléphone (la croix seule), la barre reste dans le coin de l'écran (style.css).
+    function placeMenuPlein() {
+        const barre = document.querySelector('.barre-plein-écran');
+        const r = document.querySelector('#scèneCanevas .cadre-canevas').getBoundingClientRect();
+        if (!enPleinÉcran() || surTéléphone || !r.width) { barre.style.top = barre.style.right = ''; return; }
+        barre.style.top = (r.top + 8) + 'px';
+        barre.style.right = (Math.max(0, window.innerWidth - r.right) + 8) + 'px';
+    }
+
     function installePleinÉcran() {
+        new ResizeObserver(placeMenuPlein).observe(document.querySelector('#scèneCanevas .cadre-canevas'));
+        window.addEventListener('resize', placeMenuPlein);
+        $('btnMenuPlein').addEventListener('click', () => {
+            montreMenuPlein(!$('scèneCanevas').classList.contains('menu-ouvert'));
+            $('btnMenuPlein').blur();      // les touches vont au programme
+        });
+        document.addEventListener('pointerdown', (ev) => {
+            if ($('scèneCanevas').classList.contains('menu-ouvert') && !ev.target.closest('.barre-plein-écran')) montreMenuPlein(false);
+        });
         $('btnPleinÉcran').addEventListener('click', entrePleinÉcran);
         // en plein écran, glisser le doigt (vers le bas surtout) ne doit pas le faire quitter
         Pyt.retientGlissés($('scèneCanevas'), enPleinÉcran);

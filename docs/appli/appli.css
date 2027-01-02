@@ -103,27 +103,74 @@ body {
 .lancer:disabled { background: #9a9a9a; cursor: default; }
 .lancer[hidden] { display: none; }
 
-/* Plein écran : le canevas garde ses proportions et prend la plus grande taille possible */
-.scène:fullscreen {
-    display: flex;
+/* Tout l'écran (html.appli-plein, posé par appli.js : ⛶ Plein écran, ou le navigateur en plein écran) :
+   l'application occupe toute la fenêtre, sans en-tête ni pied ; le canevas garde ses proportions, la
+   console (si elle est affichée) est dessous ; le doigt qui glisse ne fait ni défiler ni rafraîchir */
+html.appli-plein, html.appli-plein body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+html.appli-plein body { min-height: 0; background: #101010; }
+html.appli-plein .pied { display: none; }
+html.appli-plein .page {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+    gap: 8px;
     align-items: center;
     justify-content: center;
-    padding: 12px;
-    background: #101010;
+    touch-action: none;
 }
-/* en plein écran, la console (si le programme y écrit, ou après affiche_console()) est sous le canevas */
-.scène:fullscreen { flex-direction: column; gap: 10px; }
-/* sur une tablette : glisser le doigt ne fait ni défiler, ni rafraîchir, ni quitter le plein écran */
-.scène:fullscreen { touch-action: none; overscroll-behavior: none; }
-/* :not([hidden]) : sans lui, display: flex l'emporterait sur hidden, et la console cachée se verrait */
-.scène:fullscreen > .zone-console:not([hidden]) { flex: none; width: min(100%, 1100px); height: 30vh; display: flex; flex-direction: column; }
-.scène:fullscreen > .zone-console .console { flex: 1; max-height: none; }
-.scène:fullscreen:has(> .zone-console:not([hidden])) .cadre-canevas { width: min(100%, calc((100vh - 34px - 30vh) * var(--ratio, 1.3333))) !important; }
-.scène:fullscreen .cadre-canevas {
+html.appli-plein .scène { display: flex; align-items: center; justify-content: center; width: 100%; flex: 1 1 auto; min-height: 0; }
+html.appli-plein .cadre-canevas {
     flex: none;
-    width: min(100%, calc((100vh - 24px) * var(--ratio, 1.3333)));
+    width: min(100%, calc((100dvh - 16px) * var(--ratio, 1.3333)));
     border-color: #333;
+    border-radius: 6px;
 }
+/* :not([hidden]) : sans lui, display: flex l'emporterait sur hidden, et la console cachée se verrait */
+html.appli-plein .page:has(> .zone-console:not([hidden])) .cadre-canevas { width: min(100%, calc((70dvh - 26px) * var(--ratio, 1.3333))); }
+html.appli-plein .zone-console:not([hidden]) { flex: none; width: min(100%, 1100px); height: 30dvh; display: flex; flex-direction: column; touch-action: auto; }
+html.appli-plein .zone-console .console { flex: 1; max-height: none; }
+/* l'en-tête devient un menu, caché ; ☰, seul bouton visible, l'affiche. Ils sont dans le coin de l'écran
+   tant que appli.js (placeMenu) ne les a pas mis dans le coin du canevas */
+html.appli-plein .entête {
+    display: none;
+    position: fixed;
+    top: calc(48px + env(safe-area-inset-top));
+    right: calc(8px + env(safe-area-inset-right));
+    z-index: 21;
+    width: auto;
+    margin: 0;
+    padding: 8px;
+    border-radius: 10px;
+    background: rgba(16, 16, 16, 0.88);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+html.appli-plein.menu-ouvert .entête { display: block; }
+html.appli-plein .entête h1 { display: none; }
+html.appli-plein .entête .boutons { flex-direction: column; align-items: stretch; flex-wrap: nowrap; }
+html.appli-plein .entête .btn[hidden] { display: none; }
+.btn-menu { display: none; }
+html.appli-plein .btn-menu {
+    display: block;
+    position: fixed;
+    top: calc(8px + env(safe-area-inset-top));
+    right: calc(8px + env(safe-area-inset-right));
+    z-index: 21;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.55);
+    color: #ffffff;
+    font: inherit;
+    font-size: 16px;
+    line-height: 34px;
+    cursor: pointer;
+    opacity: 0.45;
+    transition: opacity 0.2s;
+}
+html.appli-plein .btn-menu:hover, html.appli-plein .btn-menu:focus-visible, html.appli-plein.menu-ouvert .btn-menu { opacity: 1; }
 
 /* Les objets du canevas (repris de style.css) */
 .saisie-canevas {

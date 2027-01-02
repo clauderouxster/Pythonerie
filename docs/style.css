@@ -747,15 +747,46 @@ details[open] > .arbre-branche::before { content: '▾'; }
    le plein écran (voir retientGlissés dans canevas.js) ; la console, elle, défile toujours */
 .scène-canevas.plein { touch-action: none; overscroll-behavior: none; }
 :root:has(.scène-canevas.plein), body:has(.scène-canevas.plein) { overscroll-behavior: none; }
-.scène-canevas.plein .barre-plein-écran { display: flex; gap: 8px; align-self: flex-end; }
+/* les boutons du plein écran sont en menu, caché : ☰, seul visible, incrusté dans le coin du canevas
+   (voir placeMenuPlein dans pythonerie.js), l'affiche ou le cache (sur un téléphone : la croix seule,
+   voir plus bas) */
+.scène-canevas.plein .barre-plein-écran {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    position: absolute;
+    top: calc(8px + env(safe-area-inset-top));
+    right: calc(8px + env(safe-area-inset-right));
+    z-index: 5;
+}
+body:not(.téléphone) .scène-canevas.plein:not(.menu-ouvert) .barre-plein-écran .btn { display: none; }
+.scène-canevas.plein.menu-ouvert .barre-plein-écran .btn { align-self: stretch; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4); }
+.btn-menu-plein {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.55);
+    color: #ffffff;
+    font: inherit;
+    font-size: 16px;
+    line-height: 34px;
+    cursor: pointer;
+    opacity: 0.45;
+    transition: opacity 0.2s;
+}
+.btn-menu-plein:hover, .btn-menu-plein:focus-visible, .scène-canevas.menu-ouvert .btn-menu-plein { opacity: 1; }
+body.téléphone .btn-menu-plein { display: none; }
 /* ▤ Console (ou affiche_console()) : en plein écran, la console vient sous le canevas */
-.scène-canevas.plein.avec-console .cadre-canevas { width: min(100%, calc((100vh - 70px - 32vh) * var(--ratio, 1.3333))); }
+.scène-canevas.plein.avec-console .cadre-canevas { width: min(100%, calc((100vh - 34px - 32vh) * var(--ratio, 1.3333))); }
 .scène-canevas.plein > .zone-console { flex: none; height: 30vh; min-height: 0; width: min(100%, 1100px); }
 .scène-canevas.plein > .zone-console #btnPleinConsole { display: none; }
 #btnConsolePlein[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .scène-canevas.plein .cadre-canevas {
     flex: none;
-    width: min(100%, calc((100vh - 70px) * var(--ratio, 1.3333)));
+    width: min(100%, calc((100vh - 24px) * var(--ratio, 1.3333)));
     border-color: #333;
 }
 .coordonnées { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); min-height: 18px; }

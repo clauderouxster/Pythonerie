@@ -270,13 +270,75 @@ const Pythonerie = (function () {
     // (voir le changement de plein écran plus bas) ; cache_console() la cache
     function afficheConsole() {
         $('zoneConsole').hidden = false;
-        if (!document.fullscreenElement) $('zoneConsole').scrollIntoView({ block: 'nearest' });
+        if (!toutLÉcran()) $('zoneConsole').scrollIntoView({ block: 'nearest' });
     }
     function cacheConsole() { $('zoneConsole').hidden = true; }
 
+    // ------------------------------------------------------------------
+    // Tout l'écran : l'application est seule à l'écran après ⛶ Plein écran, et quand c'est le
+    // navigateur qui est en plein écran (F11, le bouton vert d'un Mac). L'en-tête disparaît alors
+    // (html.appli-plein, voir appli.css) ; il ne reste que le bouton ☰, incrusté dans le coin du
+    // canevas, qui affiche ou cache les boutons de l'en-tête, en menu.
+    // ------------------------------------------------------------------
+    // le navigateur en plein écran : il le dit (display-mode), ou sa fenêtre couvre tout l'écran,
+    // y compris la place que le système garde d'ordinaire (barre de menus, barre des tâches). Sur
+    // un ordinateur seulement : la fenêtre d'un téléphone couvre toujours l'écran. Si le système
+    // ne garde aucune place (barres cachées), une fenêtre agrandie ne se distingue pas du plein
+    // écran : on s'en tient alors à ce que dit le navigateur.
+    function navigateurPleinÉcran() {
+        if (window.matchMedia('(display-mode: fullscreen)').matches) return true;
+        return window.matchMedia('(pointer: fine)').matches && window.parent === window
+            && (screen.availHeight < screen.height || screen.availWidth < screen.width)
+            && window.outerWidth >= screen.width && window.outerHeight >= screen.height;
+    }
+    // Un iPhone n'a pas de plein écran pour une page (requestFullscreen n'existe pas), et un
+    // navigateur peut le refuser : ⛶ donne alors toute la fenêtre à l'application (« secours »),
+    // avec le même affichage ; le même bouton, dans le menu ☰, ou Échap, en fait revenir.
+    let secours = false;
+    function toutLÉcran() {
+        return secours || !!document.fullscreenElement || navigateurPleinÉcran();
+    }
+    function montreMenu(oui) {
+        document.documentElement.classList.toggle('menu-ouvert', oui);
+        $('btnMenu').setAttribute('aria-expanded', String(oui));
+        placeMenu();
+    }
+    // ☰ est incrusté dans le coin du canevas, en haut à droite, et le menu s'ouvre dessous ; le
+    // canevas change de taille (fenêtre, console affichée, proportions) : placeMenu les y remet.
+    function placeMenu() {
+        const b = $('btnMenu'), menu = document.querySelector('.entête');
+        const r = document.querySelector('.cadre-canevas').getBoundingClientRect();
+        if (!document.documentElement.classList.contains('appli-plein') || !r.width) {
+            [b, menu].forEach(e => { e.style.top = e.style.right = ''; });
+            return;
+        }
+        const droite = Math.max(0, window.innerWidth - r.right) + 8;
+        b.style.top = (r.top + 8) + 'px';
+        menu.style.top = (r.top + 48) + 'px';
+        b.style.right = menu.style.right = droite + 'px';
+    }
+    function majToutLÉcran() {
+        const oui = toutLÉcran();
+        document.documentElement.classList.toggle('appli-plein', oui);
+        if (!oui) montreMenu(false);
+        // ⛶ devient la sortie du plein écran ; il n'a pas de sens si c'est le navigateur qui y est
+        const b = $('btnPleinÉcran');
+        if (document.fullscreenElement) secours = false;
+        b.textContent = document.fullscreenElement || secours ? '✕ Quitter le plein écran' : '⛶ Plein écran';
+        b.hidden = !document.fullscreenElement && !secours && navigateurPleinÉcran();
+        placeMenu();
+    }
+
     function basculePleinÉcran() {
-        if (document.fullscreenElement) document.exitFullscreen();
-        else if ($('scène').requestFullscreen) $('scène').requestFullscreen().catch(() => { /* refusé */ });
+        if (document.fullscreenElement) { document.exitFullscreen(); return; }
+        if (secours) { secours = false; majToutLÉcran(); return; }
+        // la page entière, pas le canevas seul : le menu ☰ reste visible
+        const refusé = () => { secours = true; majToutLÉcran(); };
+        try {
+            const e = document.documentElement;
+            if (!e.requestFullscreen) { refusé(); return; }
+            Promise.resolve(e.requestFullscreen()).catch(refusé);
+        } catch (e) { refusé(); }
     }
 
     // Appelé quand le WebAssembly de LispE est prêt
@@ -289,13 +351,23 @@ const Pythonerie = (function () {
         $('btnArrêter').addEventListener('click', arrête);
         $('btnPleinÉcran').addEventListener('click', basculePleinÉcran);
         // en plein écran, glisser le doigt (vers le bas surtout) ne doit pas le faire quitter
-        Pyt.retientGlissés($('scène'), () => document.fullscreenElement === $('scène'));
-        // en plein écran, la console passe dans la scène, sous le canevas ; elle revient après
-        document.addEventListener('fullscreenchange', () => {
-            const plein = document.fullscreenElement === $('scène');
-            if (plein) $('scène').appendChild($('zoneConsole'));
-            else $('scène').after($('zoneConsole'));
+        Pyt.retientGlissés($('scène'), toutLÉcran);
+        // ☰ : les boutons de l'en-tête, en menu, quand l'application occupe tout l'écran ; un clic
+        // ailleurs le referme. Un bouton ne garde pas le clavier : les touches vont au programme.
+        $('btnMenu').addEventListener('click', () => { montreMenu(!document.documentElement.classList.contains('menu-ouvert')); $('btnMenu').blur(); });
+        document.addEventListener('pointerdown', (ev) => {
+            if (document.documentElement.classList.contains('menu-ouvert') && !ev.target.closest('.entête, #btnMenu')) montreMenu(false);
         });
+        document.querySelector('.entête').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b) b.blur(); });
+        document.addEventListener('fullscreenchange', majToutLÉcran);
+        // Échap fait sortir du plein écran de secours, comme du vrai (sauf pendant une question de la console)
+        document.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Escape' && secours && !questionConsole) { secours = false; majToutLÉcran(); }
+        });
+        window.addEventListener('resize', majToutLÉcran);
+        window.matchMedia('(display-mode: fullscreen)').addEventListener('change', majToutLÉcran);
+        new ResizeObserver(placeMenu).observe(document.querySelector('.cadre-canevas'));
+        majToutLÉcran();
         $('réponse').addEventListener('keydown', (ev) => {
             if (questionConsole) {
                 if (ev.key === 'Enter') {
